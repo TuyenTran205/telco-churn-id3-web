@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dự đoán Rời mạng Viễn thông — Thuật toán ID3 thuần Python</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v6"></path>
+            <path d="M6 15l6-6 6 6"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="18" r="3"></circle>
+            <circle cx="12" cy="3" r="2"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Telco Churn Predictor · ID3</h1>
+          <p class="brand-sub">Nhóm 5 — Đại học Thủy Lợi · Khai phá dữ liệu</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Điều hướng chính">
+        <button class="tab-btn is-active" data-tab="overview">Tổng quan &amp; So sánh</button>
+        <button class="tab-btn" data-tab="predictor">Dự đoán Khách hàng</button>
+        <button class="tab-btn" data-tab="batch">Phân tích CSV</button>
+        <button class="tab-btn" data-tab="tree">Cây quyết định ID3</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: TỔNG QUAN -->
+    <section id="tab-overview" class="tab-panel is-active">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Tổng quan dữ liệu &amp; Hiệu năng mô hình</h2>
+          <p class="section-desc">Huấn luyện trực tiếp bằng thuật toán ID3 thuần Python (từ <code>ID3.py</code>) trên tập dữ liệu Telco Customer Churn.</p>
+        </div>
+        <span class="badge badge-pastel">70% Train / 30% Test · max_depth = 4</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Quy mô dữ liệu</span>
+            <span class="kpi-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            </span>
+          </div>
+          <div id="kpi-total" class="kpi-value tabular">—</div>
+          <div id="kpi-churn-dist" class="kpi-meta tabular">Đang tải số liệu...</div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Độ chính xác ID3 thuần</span>
+            <span class="kpi-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+          </div>
+          <div id="kpi-acc" class="kpi-value tabular">—</div>
+          <div id="kpi-split" class="kpi-meta tabular">Kiểm thử trên 2.113 mẫu (30%)</div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">F1-Score lớp Rời mạng (Yes)</span>
+            <span class="kpi-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            </span>
+          </div>
+          <div id="kpi-f1-yes" class="kpi-value tabular">—</div>
+          <div id="kpi-pr-yes" class="kpi-meta tabular">Precision / Recall lớp thiểu số</div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Thuộc tính phân tách gốc</span>
+            <span class="kpi-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            </span>
+          </div>
+          <div id="kpi-top-feat" class="kpi-value mono">—</div>
+          <div id="kpi-top-ig" class="kpi-meta tabular">Information Gain cao nhất</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Top 10 thuộc tính theo Information Gain</h3>
+              <p class="card-subtitle">Tính trực tiếp trên tập huấn luyện 70% (4.930 khách hàng)</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="igChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Đối chiếu ID3 thuần &amp; Các mô hình Weka</h3>
+              <p class="card-subtitle">Số liệu chuẩn từ Chương III &amp; Chương IV</p>
+            </div>
+            <div class="pill-switch" id="bench-switch">
+              <button class="pill-opt is-active" data-mode="split_70_30">70/30 Split</button>
+              <button class="pill-opt" data-mode="cv_10_fold">10-Fold CV</button>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="benchChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Ma trận nhầm lẫn — ID3 thuần Python (Test 30%)</h3>
+              <p class="card-subtitle">Đối soát thực tế và nhãn dự đoán trên 2.113 khách hàng</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table tabular" id="cm-table">
+              <thead>
+                <tr>
+                  <th>Thực tế \ Dự đoán</th>
+                  <th class="num">Ở lại (No)</th>
+                  <th class="num">Rời mạng (Yes)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Báo cáo phân lớp chi tiết (Classification Report)</h3>
+              <p class="card-subtitle">Ưu tiên theo dõi Precision, Recall và F1-Score lớp Yes</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table tabular" id="report-table">
+              <thead>
+                <tr>
+                  <th>Nhãn lớp</th>
+                  <th class="num">Precision</th>
+                  <th class="num">Recall</th>
+                  <th class="num">F1-Score</th>
+                  <th class="num">Số mẫu</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DỰ ĐOÁN 1 KHÁCH HÀNG -->
+    <section id="tab-predictor" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Dự đoán nguy cơ rời mạng cho 1 khách hàng</h2>
+          <p class="section-desc">Hệ thống tự động rời rạc hóa các chỉ số số thực theo đúng ngưỡng của <code>data.py</code> và truy vết đường đi trên cây ID3.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-pastel" id="btn-preset-risk">Mẫu nguy cơ cao</button>
+          <button type="button" class="btn btn-outline" id="btn-preset-safe">Mẫu khách trung thành</button>
+        </div>
+      </div>
+
+      <div class="grid-predictor">
+        <form id="predict-form" class="card">
+          <div class="form-section-title">1. Hợp đồng, thời gian gắn bó &amp; cước phí</div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="f-Contract">Loại hợp đồng <span class="hint">(Contract)</span></label>
+              <select id="f-Contract" name="Contract" class="select">
+                <option value="Month-to-month">Theo tháng (Month-to-month)</option>
+                <option value="One year">1 năm (One year)</option>
+                <option value="Two year">2 năm (Two year)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-tenure">Số tháng gắn bó <span class="hint">(0–72 tháng)</span></label>
+              <input id="f-tenure" name="tenure" type="number" min="0" max="72" step="1" value="2" class="input" required>
+            </div>
+            <div class="field">
+              <label for="f-MonthlyCharges">Cước hàng tháng <span class="hint">(USD)</span></label>
+              <input id="f-MonthlyCharges" name="MonthlyCharges" type="number" min="0" step="0.05" value="95.0" class="input" required>
+            </div>
+            <div class="field">
+              <label for="f-TotalCharges">Tổng cước tích lũy <span class="hint">(USD)</span></label>
+              <input id="f-TotalCharges" name="TotalCharges" type="number" min="0" step="0.05" value="190.0" class="input" required>
+            </div>
+            <div class="field">
+              <label for="f-PaymentMethod">Thanh toán <span class="hint">(PaymentMethod)</span></label>
+              <select id="f-PaymentMethod" name="PaymentMethod" class="select">
+                <option value="Electronic check">Electronic check</option>
+                <option value="Mailed check">Mailed check</option>
+                <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                <option value="Credit card (automatic)">Credit card (automatic)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-PaperlessBilling">Hóa đơn điện tử <span class="hint">(Paperless)</span></label>
+              <select id="f-PaperlessBilling" name="PaperlessBilling" class="select">
+                <option value="Yes">Có (Yes)</option>
+                <option value="No">Không (No)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-section-title">2. Hạ tầng Internet &amp; dịch vụ giá trị gia tăng</div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="f-InternetService">Mạng Internet</label>
+              <select id="f-InternetService" name="InternetService" class="select">
+                <option value="Fiber optic">Cáp quang (Fiber optic)</option>
+                <option value="DSL">DSL</option>
+                <option value="No">Không dùng Internet (No)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-OnlineSecurity">Bảo mật trực tuyến</label>
+              <select id="f-OnlineSecurity" name="OnlineSecurity" class="select">
+                <option value="No">Không (No)</option>
+                <option value="Yes">Có (Yes)</option>
+                <option value="No internet service">Không có Internet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-TechSupport">Hỗ trợ kỹ thuật</label>
+              <select id="f-TechSupport" name="TechSupport" class="select">
+                <option value="No">Không (No)</option>
+                <option value="Yes">Có (Yes)</option>
+                <option value="No internet service">Không có Internet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-OnlineBackup">Sao lưu đám mây</label>
+              <select id="f-OnlineBackup" name="OnlineBackup" class="select">
+                <option value="No">Không (No)</option>
+                <option value="Yes">Có (Yes)</option>
+                <option value="No internet service">Không có Internet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-DeviceProtection">Bảo vệ thiết bị</label>
+              <select id="f-DeviceProtection" name="DeviceProtection" class="select">
+                <option value="No">Không (No)</option>
+                <option value="Yes">Có (Yes)</option>
+                <option value="No internet service">Không có Internet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-StreamingTV">Truyền hình StreamingTV</label>
+              <select id="f-StreamingTV" name="StreamingTV" class="select">
+                <option value="Yes">Có (Yes)</option>
+                <option value="No">Không (No)</option>
+                <option value="No internet service">Không có Internet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-StreamingMovies">Xem phim StreamingMovies</label>
+              <select id="f-StreamingMovies" name="StreamingMovies" class="select">
+                <option value="Yes">Có (Yes)</option>
+                <option value="No">Không (No)</option>
+                <option value="No internet service">Không có Internet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-PhoneService">Điện thoại cố định</label>
+              <select id="f-PhoneService" name="PhoneService" class="select">
+                <option value="Yes">Có (Yes)</option>
+                <option value="No">Không (No)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-MultipleLines">Nhiều đường dây</label>
+              <select id="f-MultipleLines" name="MultipleLines" class="select">
+                <option value="No">Không (No)</option>
+                <option value="Yes">Có (Yes)</option>
+                <option value="No phone service">Không có thoại</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-section-title">3. Thông tin nhân khẩu học</div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="f-gender">Giới tính</label>
+              <select id="f-gender" name="gender" class="select">
+                <option value="Female">Nữ (Female)</option>
+                <option value="Male">Nam (Male)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-SeniorCitizen">Người cao tuổi</label>
+              <select id="f-SeniorCitizen" name="SeniorCitizen" class="select">
+                <option value="No">Không (No / 0)</option>
+                <option value="Yes">Có (Yes / 1)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-Partner">Có bạn đời</label>
+              <select id="f-Partner" name="Partner" class="select">
+                <option value="No">Không (No)</option>
+                <option value="Yes">Có (Yes)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-Dependents">Có người phụ thuộc</label>
+              <select id="f-Dependents" name="Dependents" class="select">
+                <option value="No">Không (No)</option>
+                <option value="Yes">Có (Yes)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top: 20px;">
+            <button type="submit" class="btn btn-primary" id="btn-submit-predict">Phân tích nguy cơ rời mạng</button>
+          </div>
+        </form>
+
+        <div class="card sticky-result">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Kết quả suy luận ID3</h3>
+              <p class="card-subtitle">Đường đi quyết định &amp; gợi ý giữ chân khách hàng</p>
+            </div>
+          </div>
+
+          <div id="predict-empty" class="empty-state">
+            Chọn hồ sơ mẫu hoặc điền thông số bên trái rồi nhấn <strong>Phân tích nguy cơ rời mạng</strong>.
+          </div>
+
+          <div id="predict-result" class="hidden">
+            <div id="result-banner" class="result-banner">
+              <div id="result-title" class="result-banner-title"></div>
+              <div id="result-sub" style="font-size: 13px;"></div>
+            </div>
+
+            <div class="card-subtitle" style="margin-bottom: 6px; font-weight: 600;">Giá trị sau bước rời rạc hóa (data.py):</div>
+            <div id="result-chips" class="chip-grid"></div>
+
+            <div class="card-subtitle" style="margin-bottom: 8px; font-weight: 600;">Đường đi luật quyết định trên cây ID3:</div>
+            <ul id="result-path" class="path-list mono"></ul>
+
+            <div class="card-subtitle" style="margin-bottom: 8px; font-weight: 600;">Đề xuất hành động CSKH:</div>
+            <ul id="result-recs" class="rec-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PHÂN TÍCH CSV -->
+    <section id="tab-batch" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Phân tích dữ liệu từ tệp CSV</h2>
+          <p class="section-desc">Chấm điểm danh sách thuê bao Telco hàng loạt hoặc huấn luyện ID3 trên một tập dữ liệu CSV phân loại bất kỳ.</p>
+        </div>
+        <div class="pill-switch" id="csv-mode-switch">
+          <button class="pill-opt is-active" data-csv-mode="telco">Dự đoán danh sách Telco</button>
+          <button class="pill-opt" data-csv-mode="custom">Huấn luyện CSV bất kỳ (Mini-Weka)</button>
+        </div>
+      </div>
+
+      <!-- Chế độ A: Telco Batch -->
+      <div id="csv-mode-telco" class="card">
+        <div class="dropzone" id="telco-dropzone">
+          <input type="file" id="telco-file-input" accept=".csv" class="hidden">
+          <p style="margin: 0 0 6px 0; font-weight: 700;">Kéo thả tệp <code>.csv</code> khách hàng viễn thông vào đây hoặc bấm để chọn tệp</p>
+          <p style="margin: 0; font-size: 12.5px; color: var(--muted);">Hỗ trợ cả tệp thô (còn <code>customerID</code>, giá trị số thực, hoặc chưa có cột <code>Churn</code>) lẫn tệp đã rời rạc hóa.</p>
+        </div>
+        <div id="telco-batch-alert"></div>
+        <div id="telco-batch-result" class="hidden" style="margin-top: 18px;">
+          <div class="btn-row" style="justify-content: space-between; margin-bottom: 14px;">
+            <div class="btn-row" id="telco-batch-stats"></div>
+            <button type="button" class="btn btn-primary" id="btn-download-csv">Tải xuống kết quả (.csv)</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table tabular" id="telco-preview-table">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chế độ B: Custom CSV -->
+      <div id="csv-mode-custom" class="card hidden">
+        <div class="form-grid" style="margin-bottom: 14px;">
+          <div class="field">
+            <label for="custom-file-input">1. Chọn tệp CSV phân loại bất kỳ</label>
+            <input type="file" id="custom-file-input" accept=".csv" class="input">
+          </div>
+          <div class="field">
+            <label for="custom-target">2. Chọn cột nhãn mục tiêu (Target)</label>
+            <select id="custom-target" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="custom-depth">3. Độ sâu cây tối đa (max_depth)</label>
+            <select id="custom-depth" class="select">
+              <option value="3">3 tầng</option>
+              <option value="4" selected>4 tầng</option>
+              <option value="5">5 tầng</option>
+              <option value="6">6 tầng</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom: 14px;">
+          <label for="custom-drop">4. Các cột muốn bỏ qua (ví dụ ID, cách nhau bằng dấu phẩy)</label>
+          <input type="text" id="custom-drop" class="input" placeholder="Ví dụ: id, customerID, name">
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-run-custom">Huấn luyện ID3 trên dữ liệu này</button>
+        <div id="custom-alert"></div>
+
+        <div id="custom-result" class="hidden" style="margin-top: 18px;">
+          <div class="btn-row" id="custom-stats" style="margin-bottom: 14px;"></div>
+          <div class="grid-2">
+            <div>
+              <h4 style="margin: 0 0 8px 0;">Xếp hạng Information Gain</h4>
+              <div class="rule-box mono" id="custom-ig-list"></div>
+            </div>
+            <div>
+              <h4 style="margin: 0 0 8px 0;">Cấu trúc cây ID3 mới sinh ra</h4>
+              <div id="custom-tree-view" style="max-height: 460px; overflow: auto;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CÂY QUYẾT ĐỊNH ID3 -->
+    <section id="tab-tree" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Khám phá Cấu trúc Cây quyết định ID3</h2>
+          <p class="section-desc">Bấm vào từng nút nhánh để đóng/mở và quan sát các luật quyết định IF-THEN trích xuất từ mô hình.</p>
+        </div>
+        <div class="btn-row">
+          <label for="tree-depth-select" style="font-size: 13px; font-weight: 600; color: var(--muted);">Độ sâu cây:</label>
+          <select id="tree-depth-select" class="select" style="width: auto;">
+            <option value="3">max_depth = 3</option>
+            <option value="4" selected>max_depth = 4 (Mặc định Chương IV)</option>
+            <option value="5">max_depth = 5</option>
+            <option value="6">max_depth = 6</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row" id="tree-meta-badges" style="margin-bottom: 16px;"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Cây phân nhánh tương tác</h3>
+          </div>
+          <div id="tree-container" style="max-height: 540px; overflow: auto;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Tập luật IF-THEN tiêu biểu</h3>
+          </div>
+          <div id="rules-container" class="rule-box mono" style="max-height: 540px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

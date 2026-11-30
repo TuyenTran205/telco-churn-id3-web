@@ -1,0 +1,46 @@
+:root {
+  color-scheme: light;
+
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Chủ đạo: Xanh Pastel & Điểm nhấn tương phản WCAG AA */
+  --pastel-sky: #BBE2F2;
+  --pastel-sky-mid: #7FC4E0;
+  --pastel-sky-soft: #E6F4FA;
+  --pastel-mint: #C6EFE6;
+
+  --primary: #2563A6;
+  --primary-hover: #1D4E85;
+  --primary-foreground: #FFFFFF;
+
+  /* Bề mặt phẳng tối giản */
+  --background: #F3F8FB;
+  --surface: #FFFFFF;
+  --surface-subtle: #F8FBFD;
+  --surface-hover: #EFF6FA;
+  --border: #DFECF3;
+  --border-strong: #BDD6E4;
+
+  /* Chữ chính & phụ */
+  --foreground: #1E293B;
+  --muted: #5B6F82;
+
+  /* Ngữ nghĩa trạng thái */
+  --safe-bg: #DCFCE7;
+  --safe-border: #86EFAC;
+  --safe-text: #166534;
+
+  --danger-bg: #FFE4E6;
+  --danger-border: #FDA4AF;
+  --danger-text: #9F1239;
+
+  --warn-bg: #FEF3C7;
+  --warn-border: #FDE68A;
+  --warn-text: #92400E;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-popover: 0 10px 20px -5px rgba(30, 41, 59, 0.08);
+}
